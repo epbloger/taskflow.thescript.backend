@@ -58,9 +58,6 @@ class TaskDwellTime(Base):
     __table_args__ = (
         Index("idx-analytics_dwell-task", "task_id"),
         Index("idx-analytics_dwell-column_entered", "column_id", "entered_at"),
-        UniqueConstraint(
-            "task_id", "column_id", "entered_at", name="uq-analytics_dwell-task_column_entered"
-        ),
     )
 
     id: Mapped[int] = mapped_column(id_type(), primary_key=True, autoincrement=True)

@@ -194,6 +194,61 @@ async def test_real_mysql_rebuild_and_concurrent_idempotency(
 
 
 @pytest.mark.asyncio
+async def test_mysql_rebuild_allows_same_second_reentry_after_restore(
+    mysql_sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    task_id = TEST_ID_BASE + 901
+    entered_at = datetime(2026, 12, 15, 11, 42, 18)
+    actions = [
+        (901, "task.created", {"task_id": task_id, "column_id": TEST_READY_COLUMN_ID}),
+        (902, "task.moved", {"task_id": task_id, "new_column_id": TEST_DONE_COLUMN_ID}),
+        (903, "task.deleted", {"task_id": task_id}),
+        (904, "task.restored", {"task_id": task_id, "column_id": TEST_READY_COLUMN_ID}),
+    ]
+    async with mysql_sessions() as session:
+        session.add_all(
+            [
+                ActionLog(
+                    id=TEST_ID_BASE + action_id,
+                    user_id=TEST_USER_ID,
+                    action_type=action_type,
+                    entity_type="task",
+                    entity_id=task_id,
+                    project_id=TEST_PROJECT_ID,
+                    board_id=TEST_BOARD_ID,
+                    company_id=None,
+                    metadata_json=metadata,
+                    created_at=entered_at,
+                )
+                for action_id, action_type, metadata in actions
+            ]
+        )
+        await session.commit()
+
+    async with mysql_sessions() as session:
+        await RebuildService().rebuild(session)
+
+    async with mysql_sessions() as session:
+        rows = list(
+            (
+                await session.scalars(
+                    select(TaskDwellTime)
+                    .where(TaskDwellTime.task_id == task_id)
+                    .order_by(TaskDwellTime.id)
+                )
+            ).all()
+        )
+    assert [row.column_id for row in rows] == [
+        TEST_READY_COLUMN_ID,
+        TEST_DONE_COLUMN_ID,
+        TEST_READY_COLUMN_ID,
+    ]
+    assert [row.entered_at for row in rows] == [entered_at] * 3
+    assert [row.left_at for row in rows] == [entered_at, entered_at, None]
+    assert [row.dwell_seconds for row in rows] == [0, 0, None]
+
+
+@pytest.mark.asyncio
 async def test_real_redis_stream_to_mysql_materialized_views(
     mysql_sessions: async_sessionmaker[AsyncSession],
     monkeypatch: pytest.MonkeyPatch,
