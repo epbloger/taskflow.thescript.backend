@@ -19,13 +19,14 @@ $diConfigs          = [
     __DIR__ . '/../modules/tasks/config/di.php',
     __DIR__ . '/../modules/feedback/config/di.php',
     __DIR__ . '/../modules/projectRbac/config/di.php',
+    __DIR__ . '/../modules/analytics/config/di.php',
 ];
 
 $config = [
     'id' => $_ENV['APP_NAME'],
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'core\presentation\controller',
-    'bootstrap' => ['log'],
+    'bootstrap' => ['log', 'analytics'],
     'aliases' => [
         '@bower'    => '@vendor/bower-asset',
         '@npm'      => '@vendor/npm-asset',

@@ -6,6 +6,19 @@
 
 # env
 .env
+/services/analytics/.env
+/services/analytics/.venv/
+/services/analytics/.coverage
+/services/analytics/htmlcov/
+/services/analytics/.pytest_cache/
+/services/analytics/.mypy_cache/
+/services/analytics/.ruff_cache/
+/services/analytics/**/__pycache__/
+/services/analytics/**/*.py[cod]
+/.uv-cache/
+/.uv-python/
+/.composer-cache/
+/.composer-home/
 
 # netbeans project files
 nbproject

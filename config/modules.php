@@ -42,4 +42,7 @@ return [
         'class' => 'modules\\projectRbac\\Module',
         'controllerNamespace' => 'modules\\projectRbac\\presentation\\controller',
     ],
+    'analytics' => [
+        'class' => 'modules\\analytics\\Module',
+    ],
 ];
